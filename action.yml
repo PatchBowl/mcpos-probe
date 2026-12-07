@@ -1,0 +1,92 @@
+name: mcpOS Probe
+description: Test an MCP server in CI. Probe it, call tools with fixtures and diff against a saved snapshot.
+author: Patchbowl
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  command:
+    description: probe, check or update.
+    default: check
+  config:
+    description: Path to the config file. Defaults to probe.yaml, then mcpos-probe.yaml, in the working directory.
+    default: ''
+  snapshot:
+    description: Path to the snapshot file. Defaults to mcpos-probe.snapshot.json next to the config.
+    default: ''
+  strict:
+    description: Set to true to fail on new tools and other warnings.
+    default: 'false'
+  junit:
+    description: Write a JUnit XML report to this path.
+    default: ''
+  json:
+    description: Set to true to print JSON instead of text.
+    default: 'false'
+  timeout:
+    description: Timeout in milliseconds for every step.
+    default: ''
+  args:
+    description: Extra arguments for mcpos-probe, split on spaces. Example "-- node dist/index.js".
+    default: ''
+  working-directory:
+    description: Directory to run in.
+    default: '.'
+  node-version:
+    description: Node.js version to set up. Set to an empty string to use the Node already on the runner (20 or later).
+    default: '22'
+
+outputs:
+  exit-code:
+    description: 0 pass, 1 test failure, 2 probe or config error.
+    value: ${{ steps.run.outputs.exit-code }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      if: inputs.node-version != ''
+      uses: actions/setup-node@v7
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Build mcpOS Probe
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm ci --no-audit --no-fund --loglevel=error
+        npm run build --silent
+
+    - name: Run mcpOS Probe
+      id: run
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        PROBE_CLI: ${{ github.action_path }}/dist/cli.js
+        PROBE_COMMAND: ${{ inputs.command }}
+        PROBE_CONFIG: ${{ inputs.config }}
+        PROBE_SNAPSHOT: ${{ inputs.snapshot }}
+        PROBE_STRICT: ${{ inputs.strict }}
+        PROBE_JUNIT: ${{ inputs.junit }}
+        PROBE_JSON: ${{ inputs.json }}
+        PROBE_TIMEOUT: ${{ inputs.timeout }}
+        PROBE_ARGS: ${{ inputs.args }}
+      run: |
+        args=("$PROBE_COMMAND")
+        [ -n "$PROBE_CONFIG" ] && args+=(--config "$PROBE_CONFIG")
+        [ -n "$PROBE_SNAPSHOT" ] && args+=(--snapshot "$PROBE_SNAPSHOT")
+        [ "$PROBE_STRICT" = "true" ] && args+=(--strict)
+        [ -n "$PROBE_JUNIT" ] && args+=(--junit "$PROBE_JUNIT")
+        [ "$PROBE_JSON" = "true" ] && args+=(--json)
+        [ -n "$PROBE_TIMEOUT" ] && args+=(--timeout "$PROBE_TIMEOUT")
+        if [ -n "$PROBE_ARGS" ]; then
+          read -ra extra <<< "$PROBE_ARGS"
+          args+=("${extra[@]}")
+        fi
+        set +e
+        FORCE_COLOR=1 node "$PROBE_CLI" "${args[@]}"
+        code=$?
+        set -e
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        exit $code

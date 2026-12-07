@@ -1,0 +1,9 @@
+# Probes the MCP reference server, @modelcontextprotocol/server-everything.
+# Run from the repo root:
+#   node dist/cli.js check -c examples/server-everything/probe.yaml
+server:
+  command: npx
+  args: [-y, "@modelcontextprotocol/server-everything@2.4.1"]
+
+timeouts:
+  connect: 120000
