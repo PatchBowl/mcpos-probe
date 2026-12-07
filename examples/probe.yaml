@@ -1,0 +1,31 @@
+# Probes the test server that ships with this repo.
+# Run from the repo root: node dist/cli.js check -c examples/probe.yaml
+server:
+  command: node
+  args: [../test/server/stdio.mjs]
+
+fixtures:
+  - name: echo repeats text
+    tool: echo
+    arguments: { text: hello }
+    expect:
+      contains: "echo: hello"
+
+  - name: add returns a sum
+    tool: add
+    arguments: { a: 2, b: 3 }
+    expect:
+      match:
+        structuredContent: { sum: 5 }
+      matches: '/sum is \d+/i'
+
+  - name: fail reports a tool error
+    tool: fail
+    expect:
+      isError: true
+
+  - name: now returns a timestamp
+    tool: now
+    snapshot: false
+    expect:
+      matches: '^\d{4}-\d{2}-\d{2}T'

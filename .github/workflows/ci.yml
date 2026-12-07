@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.os }}, node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Check the example snapshot
+        run: node dist/cli.js check -c examples/probe.yaml
+
+  node20:
+    name: runtime (node 20)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # The build tools need Node 22, but the published CLI supports Node 20.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      - run: node --version
+      - run: node dist/cli.js check -c examples/probe.yaml
+
+  action:
+    name: action (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run the action against the example server
+        id: probe
+        uses: ./
+        with:
+          command: check
+          config: examples/probe.yaml
+          junit: reports/mcpos-probe.xml
+      - name: Show the JUnit report
+        shell: bash
+        run: |
+          echo "exit code: ${{ steps.probe.outputs.exit-code }}"
+          cat reports/mcpos-probe.xml
+
+  demo:
+    name: demo (server-everything)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Check @modelcontextprotocol/server-everything against its snapshot
+        run: node dist/cli.js check -c examples/server-everything/probe.yaml --junit reports/everything.xml

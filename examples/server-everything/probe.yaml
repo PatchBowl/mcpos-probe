@@ -1,0 +1,39 @@
+# Probes the MCP reference server, @modelcontextprotocol/server-everything.
+# Run from the repo root:
+#   node dist/cli.js check -c examples/server-everything/probe.yaml
+server:
+  command: npx
+  args: [-y, "@modelcontextprotocol/server-everything@2.4.1"]
+
+timeouts:
+  connect: 120000
+
+fixtures:
+  - name: echo repeats the message
+    tool: echo
+    arguments: { message: hello from mcpOS Probe }
+    expect:
+      contains: hello from mcpOS Probe
+
+  - name: get-sum adds two numbers
+    tool: get-sum
+    arguments: { a: 2, b: 3 }
+    expect:
+      matches: '\b5\b'
+
+  - name: get-sum rejects a string
+    tool: get-sum
+    arguments: { a: "two", b: 3 }
+    expect:
+      isError: true
+
+  - name: get-structured-content returns weather
+    tool: get-structured-content
+    arguments: { location: Chicago }
+
+  - name: get-tiny-image returns an image
+    tool: get-tiny-image
+    snapshot: false
+    expect:
+      match:
+        content: [{ type: text }, { type: image, mimeType: image/png }, { type: text }]
