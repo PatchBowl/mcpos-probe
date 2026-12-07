@@ -81,8 +81,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Write a snapshot of @modelcontextprotocol/server-everything
-        run: node dist/cli.js update -c examples/server-everything/probe.yaml
-      - run: cat examples/server-everything/mcpos-probe.snapshot.json
-      - name: Check @modelcontextprotocol/server-everything
+      - name: Check @modelcontextprotocol/server-everything against its snapshot
         run: node dist/cli.js check -c examples/server-everything/probe.yaml --junit reports/everything.xml
