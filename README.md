@@ -19,8 +19,9 @@ a schema changes or a call stops returning what it used to.
 Open source (MIT), from [Patchbowl](https://patchbowl.dev). Part of the
 [mcpOS](https://github.com/PatchBowl/mcpos) family: mcpOS uses this library for `mcpos test`.
 
-> Status: v0.1, not yet published to npm. Until it is, run it from a clone (see
-> [Contributing](CONTRIBUTING.md)) or through the GitHub Action, which builds it from source.
+> Status: [v0.1.0](https://github.com/PatchBowl/mcpos-probe/releases/tag/v0.1.0) is released, but
+> not yet published to npm. Until it is, use the GitHub Action, which builds it from source, or run
+> it from a clone (see [Contributing](CONTRIBUTING.md)).
 
 ## What it checks
 
@@ -250,7 +251,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci && npm run build
-      - uses: PatchBowl/mcpos-probe@main   # pin a release tag once one exists
+      - uses: PatchBowl/mcpos-probe@v0.1.0
         with:
           command: check
           junit: reports/mcpos-probe.xml
