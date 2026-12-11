@@ -65,6 +65,19 @@ spawn the built `dist/cli.js`, so `npm test` builds first.
 CI runs lint, type check and tests on Ubuntu, macOS and Windows with Node 22 and 24, runs the
 built CLI on Node 20, runs the GitHub Action, and probes `@modelcontextprotocol/server-everything`.
 
+## Releasing
+
+npm publishing uses trusted publishing from `.github/workflows/publish.yml`, so no npm token is
+stored anywhere.
+
+1. Bump `version` in `package.json` in a PR and merge it.
+2. Create a GitHub release with a tag that matches, for example `v0.2.0`.
+3. Publishing the release runs the Publish workflow, which checks the tag matches
+   `package.json`, runs the checks and publishes with provenance.
+
+To publish an existing tag again (or for the first time), run the Publish workflow by hand and
+give it the tag.
+
 ## Style
 
 - No em dashes in code, comments, docs, commits or PR text. Use commas, colons, parentheses or
