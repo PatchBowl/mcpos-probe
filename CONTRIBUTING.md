@@ -75,8 +75,12 @@ stored anywhere.
 3. Publishing the release runs the Publish workflow, which checks the tag matches
    `package.json`, runs the checks and publishes with provenance.
 
-To publish an existing tag again (or for the first time), run the Publish workflow by hand and
-give it the tag.
+If the Publish run for a release fails, fix the cause and run the Publish workflow by hand with
+that tag. npm never accepts the same version twice, so a version that did publish needs a new
+version and tag.
+
+The trusted publisher is set in the package's settings on npmjs.com: owner `PatchBowl`, repository
+`mcpos-probe`, workflow `publish.yml`, no environment.
 
 ## Style
 

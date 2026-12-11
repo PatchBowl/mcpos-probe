@@ -8,6 +8,7 @@ Start a server, run `initialize` and `tools/list`, call tools with fixtures you 
 and diff the result against a saved snapshot. The build fails when a tool disappears,
 a schema changes or a call stops returning what it used to.
 
+[![npm](https://img.shields.io/npm/v/@patchbowl/mcpos-probe.svg)](https://www.npmjs.com/package/@patchbowl/mcpos-probe)
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Node](https://img.shields.io/badge/node-%3E%3D20-green.svg)
 ![MCP SDK](https://img.shields.io/badge/MCP%20SDK-v2-black.svg)
@@ -19,9 +20,8 @@ a schema changes or a call stops returning what it used to.
 Open source (MIT), from [Patchbowl](https://patchbowl.dev). Part of the
 [mcpOS](https://github.com/PatchBowl/mcpos) family: mcpOS uses this library for `mcpos test`.
 
-> Status: [v0.1.0](https://github.com/PatchBowl/mcpos-probe/releases/tag/v0.1.0) is released, but
-> not yet published to npm. Until it is, use the GitHub Action, which builds it from source, or run
-> it from a clone (see [Contributing](CONTRIBUTING.md)).
+> Status: [v0.1.0](https://github.com/PatchBowl/mcpos-probe/releases/tag/v0.1.0), on npm as
+> [`@patchbowl/mcpos-probe`](https://www.npmjs.com/package/@patchbowl/mcpos-probe).
 
 ## What it checks
 
@@ -32,6 +32,12 @@ Open source (MIT), from [Patchbowl](https://patchbowl.dev). Part of the
 - **That nothing broke.** A stable, sorted JSON snapshot of tool names, descriptions, schemas and fixture results. `check` fails on a removed tool, a changed schema or a failed expectation.
 
 ## Quick start
+
+Run it with `npx`, or add it to your project:
+
+```bash
+npm install --save-dev @patchbowl/mcpos-probe
+```
 
 Probe a server with no config at all:
 
@@ -273,7 +279,7 @@ jobs:
 | `node-version` | `22` | Node to set up; empty to use the runner's |
 
 The output `exit-code` is `0`, `1` or `2`. The action builds mcpOS Probe from the source at the
-ref you pin, so it works before the npm package is published.
+ref you pin.
 
 ## Library
 
